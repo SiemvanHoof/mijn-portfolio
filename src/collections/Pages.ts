@@ -1,8 +1,11 @@
 import type { CollectionConfig } from "payload";
 import { slugField } from "../fields/slug";
+import { heroBlock } from "../blocks/hero";
 import { introBlock } from "../blocks/intro";
 import { textBlock } from "../blocks/text";
 import { imageBlock } from "../blocks/image";
+import { projectGridBlock } from "../blocks/projectGrid";
+import { cardStackBlock } from "../blocks/cardStack";
 
 export const Pages: CollectionConfig = {
   slug: "pages",
@@ -31,7 +34,7 @@ export const Pages: CollectionConfig = {
       type: "blocks",
       label: "Secties",
       labels: { singular: "Sectie", plural: "Secties" },
-      blocks: [introBlock, textBlock, imageBlock],
+      blocks: [heroBlock, introBlock, textBlock, imageBlock, projectGridBlock, cardStackBlock],
     },
   ],
 };

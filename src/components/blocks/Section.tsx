@@ -15,6 +15,7 @@ const backgrounds: Record<string, string> = {
 };
 
 const spacings: Record<string, string> = {
+  none: "",
   small: "py-12 md:py-16",
   normal: "py-20 md:py-28",
   large: "py-28 md:py-40",

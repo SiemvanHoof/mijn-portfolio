@@ -130,10 +130,58 @@ export interface Page {
    * Het adres van de pagina, bijv. 'privacy' wordt /privacy. Leeg laten = automatisch uit de titel.
    */
   slug?: string | null;
-  layout?: (IntroBlockData | TextBlockData | ImageBlockData)[] | null;
+  layout?:
+    | (HeroBlockData | IntroBlockData | TextBlockData | ImageBlockData | ProjectGridBlockData | CardStackBlockData)[]
+    | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "HeroBlockData".
+ */
+export interface HeroBlockData {
+  /**
+   * Elke regel wordt een aparte regel die omhoog schuift.
+   */
+  title: string;
+  place?: string | null;
+  showClock?: boolean | null;
+  /**
+   * Eén woord of korte zin per regel. Leeg laten = geen marquee.
+   */
+  marquee?: string | null;
+  /**
+   * Wisselen elkaar af. Leeg laten = geen beeld.
+   */
+  images?: (number | Media)[] | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'hero';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "media".
+ */
+export interface Media {
+  id: number;
+  /**
+   * Korte beschrijving van wat er op het beeld staat. Belangrijk voor schermlezers en Google.
+   */
+  alt: string;
+  _objectKey?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -152,7 +200,7 @@ export interface IntroBlockData {
   text?: string | null;
   style?: {
     background?: ('default' | 'surface' | 'dark' | 'light') | null;
-    spacing?: ('small' | 'normal' | 'large') | null;
+    spacing?: ('none' | 'small' | 'normal' | 'large') | null;
     borderTop?: boolean | null;
     animate?: boolean | null;
   };
@@ -177,7 +225,7 @@ export interface TextBlockData {
   align?: ('left' | 'center') | null;
   style?: {
     background?: ('default' | 'surface' | 'dark' | 'light') | null;
-    spacing?: ('small' | 'normal' | 'large') | null;
+    spacing?: ('none' | 'small' | 'normal' | 'large') | null;
     borderTop?: boolean | null;
     animate?: boolean | null;
   };
@@ -200,7 +248,7 @@ export interface ImageBlockData {
   caption?: string | null;
   style?: {
     background?: ('default' | 'surface' | 'dark' | 'light') | null;
-    spacing?: ('small' | 'normal' | 'large') | null;
+    spacing?: ('none' | 'small' | 'normal' | 'large') | null;
     borderTop?: boolean | null;
     animate?: boolean | null;
   };
@@ -210,26 +258,75 @@ export interface ImageBlockData {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "media".
+ * via the `definition` "ProjectGridBlockData".
  */
-export interface Media {
-  id: number;
+export interface ProjectGridBlockData {
+  label?: string | null;
   /**
-   * Korte beschrijving van wat er op het beeld staat. Belangrijk voor schermlezers en Google.
+   * Elke regel wordt een aparte regel.
    */
-  alt: string;
-  _objectKey?: string | null;
-  updatedAt: string;
-  createdAt: string;
-  url?: string | null;
-  thumbnailURL?: string | null;
-  filename?: string | null;
-  mimeType?: string | null;
-  filesize?: number | null;
-  width?: number | null;
-  height?: number | null;
-  focalX?: number | null;
-  focalY?: number | null;
+  heading: string;
+  text?: string | null;
+  columns?: ('two' | 'three') | null;
+  /**
+   * Leeg laten = alle projecten.
+   */
+  limit?: number | null;
+  showAllLink?: boolean | null;
+  allLinkLabel?: string | null;
+  style?: {
+    background?: ('default' | 'surface' | 'dark' | 'light') | null;
+    spacing?: ('none' | 'small' | 'normal' | 'large') | null;
+    borderTop?: boolean | null;
+    animate?: boolean | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'projectGrid';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CardStackBlockData".
+ */
+export interface CardStackBlockData {
+  label?: string | null;
+  /**
+   * Elke regel wordt een aparte regel.
+   */
+  heading: string;
+  text?: string | null;
+  cards?:
+    | {
+        code?: string | null;
+        color?: ('grey' | 'sand' | 'sage' | 'blue' | 'custom') | null;
+        /**
+         * Bijv. #ece6dc. Kies een lichte kleur, de tekst is donker.
+         */
+        customColor?: string | null;
+        /**
+         * Twee korte regels werkt het mooist.
+         */
+        title: string;
+        /**
+         * Typ een tag en druk op Enter.
+         */
+        tags?: string[] | null;
+        text?: string | null;
+        image?: (number | null) | Media;
+        buttonLabel?: string | null;
+        buttonLink?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  style?: {
+    background?: ('default' | 'surface' | 'dark' | 'light') | null;
+    spacing?: ('none' | 'small' | 'normal' | 'large') | null;
+    borderTop?: boolean | null;
+    animate?: boolean | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'cardStack';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -345,13 +442,29 @@ export interface PagesSelect<T extends boolean = true> {
   layout?:
     | T
     | {
+        hero?: T | HeroBlockDataSelect<T>;
         intro?: T | IntroBlockDataSelect<T>;
         text?: T | TextBlockDataSelect<T>;
         image?: T | ImageBlockDataSelect<T>;
+        projectGrid?: T | ProjectGridBlockDataSelect<T>;
+        cardStack?: T | CardStackBlockDataSelect<T>;
       };
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "HeroBlockData_select".
+ */
+export interface HeroBlockDataSelect<T extends boolean = true> {
+  title?: T;
+  place?: T;
+  showClock?: T;
+  marquee?: T;
+  images?: T;
+  id?: T;
+  blockName?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -403,6 +516,62 @@ export interface ImageBlockDataSelect<T extends boolean = true> {
   size?: T;
   parallax?: T;
   caption?: T;
+  style?:
+    | T
+    | {
+        background?: T;
+        spacing?: T;
+        borderTop?: T;
+        animate?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ProjectGridBlockData_select".
+ */
+export interface ProjectGridBlockDataSelect<T extends boolean = true> {
+  label?: T;
+  heading?: T;
+  text?: T;
+  columns?: T;
+  limit?: T;
+  showAllLink?: T;
+  allLinkLabel?: T;
+  style?:
+    | T
+    | {
+        background?: T;
+        spacing?: T;
+        borderTop?: T;
+        animate?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CardStackBlockData_select".
+ */
+export interface CardStackBlockDataSelect<T extends boolean = true> {
+  label?: T;
+  heading?: T;
+  text?: T;
+  cards?:
+    | T
+    | {
+        code?: T;
+        color?: T;
+        customColor?: T;
+        title?: T;
+        tags?: T;
+        text?: T;
+        image?: T;
+        buttonLabel?: T;
+        buttonLink?: T;
+        id?: T;
+      };
   style?:
     | T
     | {

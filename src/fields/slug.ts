@@ -7,9 +7,8 @@ export const formatSlug = (value: string) =>
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "") // é → e
     .replace(/[^a-z0-9]+/g, "-") // alles behalve letters/cijfers → streepje
-    .replace(/(^-|-$)/g, ""); // geen streepjes aan begin of eind
+    .replace(/(^-|-$)/g, ""); 
 
-// Een "slug"-veld dat zichzelf invult op basis van een ander veld (standaard de titel)
 export const slugField = (from = "title"): Field => ({
   name: "slug",
   type: "text",

@@ -27,6 +27,7 @@ export const styleField: Field = {
           label: "Ruimte boven en onder",
           defaultValue: "normal",
           options: [
+            { label: "Geen", value: "none" },
             { label: "Klein", value: "small" },
             { label: "Normaal", value: "normal" },
             { label: "Groot", value: "large" },

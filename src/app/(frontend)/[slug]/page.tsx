@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { getPayload } from "payload";
 import config from "@payload-config";
 import RenderBlocks from "@/components/blocks/RenderBlocks";
@@ -29,11 +29,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function Page({ params }: Props) {
   const { slug } = await params;
+
+  // De homepage staat op /, niet op /home
+  if (slug === "home") redirect("/");
+
   const page = await getPage(slug);
   if (!page) notFound();
 
+  const startsWithHero = page.layout?.[0]?.blockType === "hero";
+
   return (
-    <main className="pt-24 md:pt-32">
+    <main className={startsWithHero ? "" : "pt-24 md:pt-32"}>
       <RenderBlocks blocks={page.layout} />
     </main>
   );
